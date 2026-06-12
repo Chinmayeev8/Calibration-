@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sensor Calibration Model & Analysis</title>
+    <meta name="description"
+        content="Predictive modeling tool for industrial sensor calibration and accuracy improvement.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js for visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <!-- Premium background elements -->
+    <div class="background-elements">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="container">
+        <!-- Persistent Premium Header & Wizard Progress -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1>Sensor Calibration <span class="gradient-text font-bold">Studio</span></h1>
+                <p>Construct precision models from experimental data to align industrial measurement sensors.</p>
+            </div>
+            
+            <!-- Step Progress Indicator -->
+            <div class="step-progress-wrapper">
+                <div class="step-progress-bar">
+                    <div class="progress-line" id="progress-line"></div>
+                    
+                    <div class="step-item active" id="step-1-indicator">
+                        <div class="step-icon">1</div>
+                        <span class="step-label">Configure</span>
+                    </div>
+                    <div class="step-item" id="step-2-indicator">
+                        <div class="step-icon">2</div>
+                        <span class="step-label">Data Capture</span>
+                    </div>
+                    <div class="step-item" id="step-3-indicator">
+                        <div class="step-icon">3</div>
+                        <span class="step-label">Results</span>
+                    </div>
+                    <div class="step-item" id="step-4-indicator">
+                        <div class="step-icon">4</div>
+                        <span class="step-label">Verify</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Wizard Multi-Screen Container -->
+        <main class="wizard-container">
+            
+            <!-- ================= SCREEN 1: CONFIGURE ================= -->
+            <section id="screen-configure" class="screen active">
+                <div class="screen-grid">
+                    <!-- Sensor Types Grid -->
+                    <div class="panel selection-panel">
+                        <div class="panel-header">
+                            <h2>1. Select Sensor Type</h2>
+                            <p class="subtitle">Choose the target hardware sensor to calibrate.</p>
+                        </div>
+                        <div class="grid-selector sensor-grid" id="sensor-type-grid">
+                            <button class="grid-card sensor-card-btn" data-sensor="TEMP">
+                                <span class="card-icon">🌡️</span>
+                                <span class="card-title">Temperature</span>
+                                <span class="card-unit">°C</span>
+                            </button>
+                            <button class="grid-card sensor-card-btn" data-sensor="PRESS">
+                                <span class="card-icon">🌀</span>
+                                <span class="card-title">Pressure</span>
+                                <span class="card-unit">kPa</span>
+                            </button>
+                            <button class="grid-card sensor-card-btn" data-sensor="LOAD">
+                                <span class="card-icon">⚖️</span>
+                                <span class="card-title">Load Cell</span>
+                                <span class="card-unit">kg</span>
+                            </button>
+                            <button class="grid-card sensor-card-btn" data-sensor="HUMID">
+                                <span class="card-icon">💧</span>
+                                <span class="card-title">Humidity</span>
+                                <span class="card-unit">%</span>
+                            </button>
+                            <button class="grid-card sensor-card-btn" data-sensor="PH">
+                                <span class="card-icon">🧪</span>
+                                <span class="card-title">pH Sensor</span>
+                                <span class="card-unit">pH</span>
+                            </button>
+                            <button class="grid-card sensor-card-btn" data-sensor="GAS">
+                                <span class="card-icon">💨</span>
+                                <span class="card-title">Gas (CO₂/VOC)</span>
+                                <span class="card-unit">ppm</span>
+                            </button>
+                            <button class="grid-card sensor-card-btn" data-sensor="IMU">
+                                <span class="card-icon">🧭</span>
+                                <span class="card-title">IMU (Gyro/Acc)</span>
+                                <span class="card-unit">°/s</span>
+                            </button>
+                            <button class="grid-card sensor-card-btn" data-sensor="VOLT">
+                                <span class="card-icon">⚡</span>
+                                <span class="card-title">Voltage</span>
+                                <span class="card-unit">V</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Calibration Strategies Grid -->
+                    <div class="panel selection-panel">
+                        <div class="panel-header">
+                            <h2>2. Select Calibration Method</h2>
+                            <p class="subtitle">Select the curve fitting algorithm for raw sensor values.</p>
+                        </div>
+                        <div class="grid-selector method-grid" id="method-grid">
+                            <button class="grid-card method-card-btn" data-method="linear">
+                                <span class="card-icon">📈</span>
+                                <span class="card-title">Linear Fit</span>
+                                <span class="card-desc">y = mx + c</span>
+                            </button>
+                            <button class="grid-card method-card-btn" data-method="polynomial">
+                                <span class="card-icon">📊</span>
+                                <span class="card-title">Polynomial Fit</span>
+                                <span class="card-desc">y = ax² + bx + c (2nd Deg)</span>
+                            </button>
+                            <button class="grid-card method-card-btn" data-method="twopoint">
+                                <span class="card-icon">📍</span>
+                                <span class="card-title">2-Point Cal</span>
+                                <span class="card-desc">Gain & Offset via 2 bounds</span>
+                            </button>
+                            <button class="grid-card method-card-btn" data-method="offsetgain">
+                                <span class="card-icon">🎛️</span>
+                                <span class="card-title">Offset + Gain</span>
+                                <span class="card-desc">y = Gain × (x - Offset)</span>
+                            </button>
+                            <button class="grid-card method-card-btn" data-method="piecewise">
+                                <span class="card-icon">⚡</span>
+                                <span class="card-title">Piecewise Linear</span>
+                                <span class="card-desc">Segmented local linear fit</span>
+                            </button>
+                            <button class="grid-card method-card-btn" data-method="spline">
+                                <span class="card-icon">🌀</span>
+                                <span class="card-title">Cubic Spline</span>
+                                <span class="card-desc">Smooth C² continuous curves</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feature Toggle Pills -->
+                <div class="panel options-panel">
+                    <div class="panel-header">
+                        <h2>3. Enable Optional Features</h2>
+                        <p class="subtitle">Customize the calibration workspace analysis.</p>
+                    </div>
+                    <div class="pills-container">
+                        <label class="pill-checkbox">
+                            <input type="checkbox" id="toggle-outliers" checked>
+                            <span class="pill-btn">🔍 Outlier Detection</span>
+                        </label>
+                        <label class="pill-checkbox">
+                            <input type="checkbox" id="toggle-residuals" checked>
+                            <span class="pill-btn">📊 Residual Plot</span>
+                        </label>
+                        <label class="pill-checkbox">
+                            <input type="checkbox" id="toggle-confidence" checked>
+                            <span class="pill-btn">📏 Confidence Bands</span>
+                        </label>
+                        <label class="pill-checkbox">
+                            <input type="checkbox" id="toggle-stability" checked>
+                            <span class="pill-btn">⏱️ Stability Monitor</span>
+                        </label>
+                        <label class="pill-checkbox">
+                            <input type="checkbox" id="toggle-export" checked>
+                            <span class="pill-btn">💾 Export Options</span>
+                        </label>
+                        <label class="pill-checkbox">
+                            <input type="checkbox" id="toggle-drift" checked>
+                            <span class="pill-btn">📉 Drift Analysis</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Screen Footer Navigation -->
+                <div class="screen-footer text-right">
+                    <button id="goto-capture-btn" class="btn btn-primary btn-large glow" disabled>
+                        <span>Continue to Data Capture</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ================= SCREEN 2: DATA CAPTURE ================= -->
+            <section id="screen-capture" class="screen">
+                <div class="dashboard">
+                    <!-- Left: Hardware Connection & Live Monitor -->
+                    <div class="panel sidebar-panel">
+                        <div class="panel-header">
+                            <h2>Hardware Integration</h2>
+                            <p class="subtitle">Connect your physical sensor or activate simulator.</p>
+                        </div>
+                        
+                        <div class="hardware-controls">
+                            <!-- Real Arduino Connection -->
+                            <div class="device-box">
+                                <div class="device-header">
+                                    <span class="device-title">Physical Arduino</span>
+                                    <span id="serial-status" class="status-badge disconnected">Disconnected</span>
+                                </div>
+                                <button id="connect-serial-btn" class="btn btn-secondary w-full">Connect Serial Port</button>
+                            </div>
+                            
+                            <!-- Simulated Device Connection -->
+                            <div class="device-box">
+                                <div class="device-header">
+                                    <span class="device-title">Virtual Simulator</span>
+                                    <span id="simulator-status" class="status-badge disconnected">Inactive</span>
+                                </div>
+                                <button id="toggle-sim-btn" class="btn btn-secondary w-full">Start Simulator</button>
+                            </div>
+
+                            <!-- Sample Rate Selector -->
+                            <div class="input-group">
+                                <label for="sample-rate" class="input-label">Sample Rate Indicator</label>
+                                <select id="sample-rate" class="select-input w-full">
+                                    <option value="1">1 Hz (1 sample / sec)</option>
+                                    <option value="2" selected>2 Hz (2 samples / sec)</option>
+                                    <option value="5">5 Hz (5 samples / sec)</option>
+                                    <option value="10">10 Hz (10 samples / sec)</option>
+                                    <option value="manual">Manual Request</option>
+                                </select>
+                            </div>
+
+                            <!-- Temporal Stability Capture Options -->
+                            <div class="device-box">
+                                <div class="device-header">
+                                    <span class="device-title">Stability-Gated Capture</span>
+                                    <label class="switch-toggle" style="display:flex; align-items:center; gap:5px; font-size:0.75rem; cursor:pointer;">
+                                        <input type="checkbox" id="enable-stability-gate"> Enable
+                                    </label>
+                                </div>
+                                <div class="stability-gate-inputs" style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; font-size:0.8rem;">
+                                    <div class="input-group">
+                                        <label for="stability-gate-time" style="font-size:0.7rem; color:var(--text-muted);">Duration (s)</label>
+                                        <input type="number" id="stability-gate-time" value="3" min="1" max="10" step="1" class="text-input w-full" style="padding:0.35rem; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.1); border-radius:6px; color:var(--text-main);">
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="stability-gate-tol" style="font-size:0.7rem; color:var(--text-muted);">Tolerance</label>
+                                        <input type="number" id="stability-gate-tol" value="2.0" min="0.1" max="10.0" step="0.1" class="text-input w-full" style="padding:0.35rem; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.1); border-radius:6px; color:var(--text-main);">
+                                    </div>
+                                </div>
+                                <!-- Stability Progress overlay/text -->
+                                <div id="stability-gate-status" class="hidden" style="margin-top:0.4rem; padding:0.5rem; border-radius:8px; background:rgba(99,102,241,0.1); border:1px solid rgba(99,102,241,0.25); text-align:center;">
+                                    <div id="stability-gate-text" style="font-size:0.75rem; color:#a5b4fc; font-weight:600;">Analyzing: 0.0s / 3.0s</div>
+                                    <div class="stability-progress" style="height:4px; background:rgba(255,255,255,0.08); border-radius:99px; overflow:hidden; margin-top:0.3rem;">
+                                        <div class="stability-progress-bar" id="stability-gate-bar" style="width: 0%; background-color: var(--primary); height: 100%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Live Values Display -->
+                            <div class="live-feed-card">
+                                <div class="feed-label">Live Incoming Raw</div>
+                                <div id="live-val" class="feed-value">---</div>
+                                <div class="feed-unit" id="live-raw-unit">Raw ADC / counts</div>
+                            </div>
+
+                            <!-- Stability Monitor Panel -->
+                            <div class="stability-box" id="stability-monitor-panel">
+                                <div class="stability-title">Signal Stability Indicator</div>
+                                <div class="stability-progress">
+                                    <div class="stability-progress-bar" id="stability-bar" style="width: 100%"></div>
+                                </div>
+                                <div class="stability-status">
+                                    <span class="status-lbl">Signal:</span>
+                                    <span id="stability-text" class="status-val stable">Initializing</span>
+                                </div>
+                                <div class="stability-metrics">
+                                    <span>StdDev: <span id="stability-std">0.00</span></span>
+                                    <span>Drift: <span id="stability-drift">0.00</span>/s</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Experimental Dataset Table -->
+                    <div class="panel main-panel">
+                        <div class="panel-header flex-header">
+                            <div>
+                                <h2>Experimental Data Points</h2>
+                                <p class="subtitle">Acquire calibrating references (Raw vs. Real Actuals).</p>
+                            </div>
+                            <div class="points-badge" id="points-count-badge">0 Points</div>
+                        </div>
+
+                        <!-- Outlier Banner warning -->
+                        <div id="outlier-alert-banner" class="alert-banner warning-banner hidden">
+                            <span class="banner-icon">⚠️</span>
+                            <span class="banner-text" id="outlier-alert-text">0 outliers detected in raw values. Highlighted in orange.</span>
+                        </div>
+
+                        <div class="table-container">
+                            <table id="data-table">
+                                <thead>
+                                    <tr>
+                                        <th id="th-input">Raw Sensor Value (X)</th>
+                                        <th id="th-output">Actual Target Value (Y)</th>
+                                        <th id="th-residual">Inline Residual</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="data-tbody">
+                                    <!-- Rows injected dynamically via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="button-group flex-wrap justify-between" style="display:flex; gap:10px;">
+                            <div style="display: flex; gap: 10px;">
+                                <button id="add-row-btn" class="btn btn-secondary">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                    Add Manual Point
+                                </button>
+                                <button id="capture-live-btn" class="btn btn-primary" disabled>
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                                    Capture Live X
+                                </button>
+                            </div>
+                            <div class="req-msg" id="req-msg">Min. 2 valid points required to calculate model.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Controls -->
+                <div class="screen-footer flex justify-between" style="margin-top: 1.5rem;">
+                    <button id="back-to-configure-btn" class="btn btn-secondary">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                        <span>Configuration</span>
+                    </button>
+                    <button id="goto-results-btn" class="btn btn-primary glow" disabled>
+                        <span>Calculate & View Results</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ================= SCREEN 3: RESULTS ================= -->
+            <section id="screen-results" class="screen">
+                <!-- Quality Badge & Summary Header -->
+                <div class="results-header-summary">
+                    <div class="badge-and-title">
+                        <h2>Calibration Model Computed</h2>
+                        <p class="subtitle" id="results-model-summary-subtitle">Linear regression model completed for Temperature.</p>
+                    </div>
+                    <div class="quality-badge-wrapper">
+                        <span class="q-label">Calibration Quality:</span>
+                        <span id="quality-badge" class="quality-badge badge-excellent">Excellent</span>
+                    </div>
+                </div>
+
+                <!-- Metrics Cards Row -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <h3>Model Equation / Output</h3>
+                        <div id="metric-equation" class="metric-value">y = -- x + --</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Coefficient of Determination (R²)</h3>
+                        <div id="metric-r2" class="metric-value">---</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Root Mean Square Error (RMSE)</h3>
+                        <div id="metric-rmse" class="metric-value">---</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Mean Absolute Error (MAE)</h3>
+                        <div id="metric-mae" class="metric-value">---</div>
+                    </div>
+                </div>
+
+                <!-- Analysis Charts Dashboard -->
+                <div class="dashboard charts-dashboard" style="margin-top: 1.5rem;">
+                    <!-- Main Calibration Curve -->
+                    <div class="panel chart-panel">
+                        <div class="panel-header flex-header">
+                            <h2>Calibration Model Curve</h2>
+                            <span class="pill-tag" id="curve-fit-indicator">Strategy: Linear</span>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="calibration-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Residual Error Plot -->
+                    <div class="panel chart-panel" id="residual-chart-panel">
+                        <div class="panel-header">
+                            <h2>Residual Errors Per Reference</h2>
+                            <p class="subtitle">Displays the error delta (y_i - y_fit) per calibration index.</p>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="residual-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Predictions Panel: Forward and Inverse -->
+                <div class="predictions-section">
+                    <!-- Forward Calibration -->
+                    <div class="panel prediction-panel">
+                        <div class="panel-header">
+                            <h2>Forward Calibration Prediction</h2>
+                            <p class="subtitle">Convert raw ADC / counts to calibrated sensor values.</p>
+                        </div>
+                        <div class="prediction-box">
+                            <div class="prediction-form">
+                                <div class="input-group">
+                                    <label for="new-input">Raw Input Value (X)</label>
+                                    <input type="number" id="new-input" step="any" placeholder="e.g. 512" class="text-input w-full">
+                                </div>
+                                <button id="predict-btn" class="btn btn-primary">Convert Raw</button>
+                            </div>
+                            
+                            <!-- Extrapolation Warning Banner -->
+                            <div id="extrapolate-warning" class="alert-banner warning-banner hidden" style="margin-top: 1rem;">
+                                <span class="banner-icon">⚠️</span>
+                                <span class="banner-text">Extrapolating: Input value lies outside the bounds of measured reference points!</span>
+                            </div>
+
+                            <div class="prediction-result-card" style="margin-top: 1rem;">
+                                <div id="pred-label" class="result-label">Estimated Calibrated Value:</div>
+                                <div class="result-value">
+                                    <span id="predicted-output">---</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Inverse Calibration -->
+                    <div class="panel prediction-panel">
+                        <div class="panel-header">
+                            <h2>Inverse Model Prediction</h2>
+                            <p class="subtitle">Estimate required raw sensor counts from target calibrated output.</p>
+                        </div>
+                        <div class="prediction-box">
+                            <div class="prediction-form">
+                                <div class="input-group">
+                                    <label for="inverse-input">Calibrated Target (Y)</label>
+                                    <input type="number" id="inverse-input" step="any" placeholder="e.g. 25.0" class="text-input w-full">
+                                </div>
+                                <button id="predict-inverse-btn" class="btn btn-primary">Estimate Raw</button>
+                            </div>
+                            
+                            <!-- Inverse Extrapolation Warning -->
+                            <div id="extrapolate-inverse-warning" class="alert-banner warning-banner hidden" style="margin-top: 1rem;">
+                                <span class="banner-icon">⚠️</span>
+                                <span class="banner-text">Extrapolating: Target value lies outside the bounds of measured reference points!</span>
+                            </div>
+
+                            <div class="prediction-result-card" style="margin-top: 1rem;">
+                                <div id="pred-inverse-label" class="result-label">Estimated Raw Count (X):</div>
+                                <div class="result-value">
+                                    <span id="predicted-inverse-output" style="color: var(--accent);">---</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Export & Actions Panel -->
+                <div class="panel actions-panel" style="margin-top: 1.5rem;">
+                    <div class="panel-header">
+                        <h2>Output Operations</h2>
+                        <p class="subtitle">Export calibration variables, copy formula coefficients, or generate certificate.</p>
+                    </div>
+                    <div class="button-group flex-wrap gap-3" id="export-actions-group">
+                        <button id="export-csv-btn" class="btn btn-secondary">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                            Export to CSV
+                        </button>
+                        <button id="copy-constants-btn" class="btn btn-secondary">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                            Copy Formula Constants
+                        </button>
+                        <button id="gen-cert-btn" class="btn btn-secondary">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                            Generate Certificate
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Navigation Controls -->
+                <div class="screen-footer flex justify-between" style="margin-top: 1.5rem; display: flex; gap: 10px;">
+                    <button id="back-to-capture-btn" class="btn btn-secondary">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                        <span>Data Capture</span>
+                    </button>
+                    <button id="goto-verify-btn" class="btn btn-primary glow">
+                        <span>Verify Model (Screen 4)</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </button>
+                    <button id="reset-calibration-btn" class="btn btn-secondary" style="border-color: var(--danger); color: var(--danger);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+                        <span>Start New Calibration</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ================= SCREEN 4: VERIFICATION ================= -->
+            <section id="screen-verify" class="screen">
+                <div class="dashboard">
+                    <!-- Left Column: Verification Controls & Live Target -->
+                    <div class="panel sidebar-panel">
+                        <div class="panel-header">
+                            <h2>Model Verification</h2>
+                            <p class="subtitle">Capture independent held-out points to test calibration accuracy.</p>
+                        </div>
+                        
+                        <!-- Configuration parameters for verification -->
+                        <div class="input-group">
+                            <label for="verify-tolerance" class="input-label">Acceptance Tolerance (Y units)</label>
+                            <input type="number" id="verify-tolerance" step="any" value="1.0" class="text-input w-full" style="background:var(--input-bg); border:1px solid var(--input-border); color:var(--text-main); padding:0.6rem; border-radius:8px;">
+                        </div>
+
+                        <!-- Live Value & Capture Status -->
+                        <div class="live-feed-card" style="border-color: var(--success); background: radial-gradient(135deg, rgba(16,185,129,0.08), rgba(17,24,39,0.9));">
+                            <div class="feed-label">Live Calibrated Value</div>
+                            <div id="live-calibrated-val" class="feed-value" style="color: var(--success);">---</div>
+                            <div class="feed-unit" id="live-calibrated-unit">Physical Units</div>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="verify-raw-input" class="input-label">Raw Input Value (X) (Optional)</label>
+                            <input type="number" id="verify-raw-input" step="any" placeholder="Leave blank to use live value" class="text-input w-full" style="background:var(--input-bg); border:1px solid var(--input-border); color:var(--text-main); padding:0.6rem; border-radius:8px;">
+                        </div>
+
+                        <div class="input-group">
+                            <label for="verify-target-input" class="input-label">Reference Target Value (Y)</label>
+                            <input type="number" id="verify-target-input" step="any" placeholder="Enter target reference" class="text-input w-full" style="background:var(--input-bg); border:1px solid var(--input-border); color:var(--text-main); padding:0.6rem; border-radius:8px;">
+                        </div>
+
+                        <button id="capture-verify-btn" class="btn btn-primary w-full glow">
+                            Capture Verification Point
+                        </button>
+                    </div>
+
+                    <!-- Right Column: Verification Results Table -->
+                    <div class="panel main-panel">
+                        <div class="panel-header flex-header">
+                            <div>
+                                <h2>Held-out Verification Dataset</h2>
+                                <p class="subtitle">Independent verification points comparing target vs. predicted output.</p>
+                            </div>
+                            <div class="points-badge" id="verify-points-count-badge">0 Points</div>
+                        </div>
+
+                        <div class="table-container">
+                            <table id="verify-table">
+                                <thead>
+                                    <tr>
+                                        <th>Raw Input (X)</th>
+                                        <th>Target Reference (Y)</th>
+                                        <th>Model Calibrated</th>
+                                        <th>Absolute Error</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="verify-tbody">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="verify-summary-box" style="background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 12px; padding: 1.25rem; margin-top: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
+                            <h3 style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 0.2rem;">Validation Error Summary</h3>
+                            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; text-align: center;">
+                                <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">Max Validation Error</span>
+                                    <span id="val-max-error" style="color: var(--accent); font-weight: bold; font-family: monospace; font-size: 1.2rem;">0.0000</span>
+                                </div>
+                                <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">Mean Validation Error</span>
+                                    <span id="val-mean-error" style="color: #c7d2fe; font-weight: bold; font-family: monospace; font-size: 1.2rem;">0.0000</span>
+                                </div>
+                                <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">Verification Status</span>
+                                    <span id="val-overall-status" style="font-weight: bold; font-size: 1.2rem;">---</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Controls -->
+                <div class="screen-footer flex justify-between" style="margin-top: 1.5rem;">
+                    <button id="back-to-results-btn" class="btn btn-secondary">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                        <span>Calibration Results</span>
+                    </button>
+                    <button id="reset-calibration-btn-verify" class="btn btn-secondary" style="border-color: var(--danger); color: var(--danger);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+                        <span>Start New Calibration</span>
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Certificate Overlay Modal -->
+    <div id="cert-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>Calibration Verification Certificate</h2>
+                <button id="close-modal-btn" class="btn-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="subtitle" style="margin-bottom: 1rem;">Formatted certificate report compliant with industrial standards. Copied report text can be sent directly to documentation systems.</p>
+                <textarea id="cert-text-area" class="text-area-cert" readonly></textarea>
+            </div>
+            <div class="modal-footer button-group">
+                <button id="copy-cert-clipboard-btn" class="btn btn-primary">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    Copy to Clipboard
+                </button>
+                <button id="print-cert-btn" class="btn btn-secondary">Print Report</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
